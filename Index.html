@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wonders Monster Battle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+/* Layout: arcade battle screen — night-purple arena, hero left vs monster right, question card below. Single committed dark look; reads well on classroom PCs. */
+:root{
+  --bg:#1B1036;
+  --bg2:#2A1B52;
+  --panel:#FFFFFF;
+  --ink:#1B1036;
+  --muted:#6C6390;
+  --lilac:#C9B8FF;
+  --hot:#FF4F7B;
+  --gold:#FFC83D;
+  --mint:#2ED197;
+  --sky:#46B4FF;
+  --line:#E3DCF7;
+  --font:"Baloo 2","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+  --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#3B2775 0%,var(--bg) 60%) fixed,var(--bg);color:#fff;font-family:var(--font);font-size:18px;line-height:1.4;min-height:100%}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+.emo{font-family:var(--emoji);line-height:1}
+.btn{border:0;border-radius:16px;padding:12px 22px;font-size:20px;font-weight:800;background:var(--hot);color:#fff;box-shadow:0 5px 0 #B32A50}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #B32A50}
+.btn.alt{background:var(--sky);box-shadow:0 5px 0 #1E7FC2}
+.btn.ghost{background:transparent;border:2px solid var(--lilac);color:var(--lilac);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar .who{font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* start */
+.hero{text-align:center;padding:24px 16px;background:var(--bg2);border-radius:28px;border:2px solid #4A3690}
+.hero h1{margin:0;font-size:clamp(38px,8vw,72px);line-height:.95;letter-spacing:.01em}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--lilac);max-width:56ch;margin:10px auto 16px}
+.hero input{font:inherit;font-size:24px;font-weight:700;text-align:center;border:3px solid #4A3690;border-radius:16px;padding:10px 14px;width:min(340px,100%);background:#fff;color:var(--ink)}
+.pick{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.pick button{background:#fff;border:4px solid transparent;border-radius:20px;width:86px;height:86px;font-size:50px}
+.pick button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,200,61,.35)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px;text-align:left}
+.rules div{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;font-size:16px;color:#E9E3FF}
+.rules b{color:var(--gold);display:block}
+
+/* monster select */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.mcard{background:var(--bg2);border:2px solid #4A3690;border-radius:22px;padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mcard .m{font-size:64px;margin:4px 0}
+.mcard .nm{font-weight:800;font-size:22px}
+.mcard .u{color:var(--lilac);font-size:15px}
+.mcard .st{font-size:22px;letter-spacing:3px;min-height:1.2em}
+.mcard.lock{opacity:.45;cursor:not-allowed}
+.mcard.lock .m{filter:grayscale(1) brightness(.4)}
+.mcard.win{border-color:var(--mint)}
+.mcard.boss{border-color:var(--gold);background:linear-gradient(180deg,#4A2A10,var(--bg2))}
+.sec{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.sec h2{margin:0;font-size:28px}
+.sec span{color:var(--lilac)}
+
+/* arena */
+.arena{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;background:linear-gradient(180deg,#2E1F5E,#211545);border:2px solid #4A3690;border-radius:24px;padding:12px 16px 8px;margin-bottom:12px;position:relative;overflow:hidden}
+.fighter{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.fighter .fig{font-size:clamp(64px,11vw,104px);transition:transform .15s}
+.fighter .lab{font-weight:800}
+.hp{width:100%;max-width:240px;height:16px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+.hp i{display:block;height:100%;background:var(--mint);transition:width .35s}
+.hp.mon i{background:var(--hot)}
+.hearts{font-size:24px;letter-spacing:2px;min-height:28px}
+.vs{font-size:34px;font-weight:800;color:var(--gold);align-self:center}
+.dmg{position:absolute;top:10%;left:50%;transform:translateX(-50%);font-size:34px;font-weight:800;color:var(--gold);text-shadow:0 3px 0 #000;pointer-events:none;animation:up .9s ease-out forwards}
+.dmg.crit{color:#FF6BD5;font-size:40px}
+.dmg.hurt{color:var(--hot)}
+@keyframes up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60px)}}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px) rotate(-6deg)}40%{transform:translateX(10px) rotate(6deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.lunge{animation:lunge .3s}
+@keyframes lunge{50%{transform:translateX(40px) scale(1.12)}}
+.combo{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-weight:800;border-radius:999px;padding:2px 12px;font-size:16px}
+.tbar{height:10px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.tbar i{display:block;height:100%;background:var(--gold);width:100%}
+.tbar.low i{background:var(--hot)}
+
+.qcard{background:var(--panel);color:var(--ink);border-radius:24px;padding:18px clamp(14px,4vw,28px);display:flex;flex-direction:column;gap:14px;min-height:300px}
+.qtype{align-self:flex-start;background:#EFEAFF;color:#4A3690;border-radius:999px;padding:3px 12px;font-weight:800;font-size:15px}
+.qpic{font-size:clamp(64px,12vw,96px);text-align:center}
+.qtext{font-size:clamp(22px,3.6vw,30px);font-weight:700;text-align:center;line-height:1.25}
+.qvi{text-align:center;color:var(--muted);font-size:17px;margin-top:-6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.opt{border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:16px;padding:12px;font-size:clamp(19px,2.8vw,24px);font-weight:700;box-shadow:0 5px 0 var(--line)}
+.opt:hover{border-color:#7B61E0}
+.opt.ok{background:#D9F7EA;border-color:var(--mint);box-shadow:0 5px 0 #1A9A6E}
+.opt.no{background:#FFE1E8;border-color:var(--hot);box-shadow:0 5px 0 #B32A50}
+.speak{align-self:center;border:0;background:#7B61E0;color:#fff;border-radius:50%;width:96px;height:96px;font-size:46px;box-shadow:0 6px 0 #4A3690}
+.built{min-height:66px;border:3px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.built.ok{border-style:solid;border-color:var(--mint);background:#F0FCF6}
+.built.no{border-style:solid;border-color:var(--hot)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{border:0;border-radius:14px;padding:8px 14px;font-size:clamp(20px,3vw,28px);font-weight:800;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #C99300;min-width:48px}
+.tile.in{background:#7B61E0;color:#fff;box-shadow:0 5px 0 #4A3690}
+.tile[disabled]{opacity:.2;cursor:default}
+.fb{border-radius:16px;padding:12px 16px;font-size:21px;font-weight:700;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.fb.ok{background:#D9F7EA;color:#0C5A3F}
+.fb.no{background:#FFE1E8;color:#86163A}
+
+.res{background:var(--bg2);border:2px solid #4A3690;border-radius:28px;padding:26px;text-align:center}
+.res .big{font-size:96px}
+.res h2{margin:6px 0;font-size:36px}
+.res p{color:var(--lilac);font-size:19px;margin:6px 0 16px}
+.res .stars{font-size:46px;letter-spacing:6px}
+.card{display:inline-flex;flex-direction:column;align-items:center;background:#fff;color:var(--ink);border-radius:18px;padding:10px 18px;border:4px solid var(--gold);margin:6px 0 14px}
+.card .emo{font-size:58px}
+.card b{font-size:18px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:14px 0}
+.album div{background:#fff;color:var(--ink);border-radius:14px;padding:8px;text-align:center;border:3px solid var(--gold);font-weight:800;font-size:14px}
+.album div .emo{font-size:40px;display:block}
+.album div .s{font-size:15px;display:inline;letter-spacing:1px}
+.album div.empty{background:rgba(255,255,255,.06);color:var(--lilac);border-color:#4A3690;border-style:dashed}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--gold);color:var(--ink);border-radius:16px;padding:12px 18px;font-weight:800;z-index:20;max-width:calc(100% - 32px);text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="bar" id="bar" hidden>
+    <span class="who"><span class="emo" id="whoE"></span><span id="whoN"></span></span>
+    <span class="chips"><span class="chip" id="cCards">🃏 0 / 7</span><span class="chip" id="cCoins">🪙 0</span><span class="chip" id="cTime">⏱ 00:00</span></span>
+  </div>
+
+  <section id="sStart">
+    <div class="hero">
+      <div class="emo" style="font-size:72px">⚔️</div>
+      <h1>MONSTER <span>BATTLE</span></h1>
+      <p>Dùng tiếng Anh để đánh bại 6 quái vật (Unit 5 Natural wonders of Viet Nam, Tiếng Anh 6 Global Success) và Rồng Hạ Long trùm cuối. Thu thập đủ 7 thẻ quái vật nhé!</p>
+      <label for="nameIn" style="display:block;font-weight:800;color:var(--gold);margin-bottom:6px">Tên của em</label>
+      <input id="nameIn" maxlength="22" placeholder="Nhập tên em">
+      <div style="font-weight:800;color:var(--gold);margin-top:14px">Chọn siêu anh hùng</div>
+      <div class="pick" id="pick"></div>
+      <button class="btn" id="startBtn">Vào trận ⚔️</button>
+      <div class="rules">
+        <div><b>⚡ Trả lời đúng</b>Anh hùng tấn công, quái mất máu.</div>
+        <div><b>🚀 Trả lời nhanh</b>Đánh mạnh hơn (+2 sát thương).</div>
+        <div><b>🔥 Đúng 3 câu liên tiếp</b>Đòn CHÍ MẠNG mạnh gấp rưỡi!</div>
+        <div><b>💔 Sai hoặc hết giờ</b>Quái đánh lại, em mất 1 tim. Hết 4 tim thì đánh lại trận đó.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sSel" hidden>
+    <div class="sec"><h2>Chọn quái vật</h2><span>Hạ quái trước để mở quái sau</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="row" style="margin-top:16px"><button class="btn alt" id="albumBtn">🃏 Bộ sưu tập thẻ</button></div>
+  </section>
+
+  <section id="sBattle" hidden>
+    <div class="arena" id="arena">
+      <div class="fighter" id="fHero"><div class="hearts emo" id="hearts"></div><div class="fig emo" id="heroFig"></div><div class="lab" id="heroLab"></div></div>
+      <div class="vs">VS</div>
+      <div class="fighter" id="fMon"><div class="hp mon" style="margin-bottom:6px"><i id="monHp"></i></div><div class="fig emo" id="monFig"></div><div class="lab" id="monLab"></div></div>
+      <div class="combo" id="combo" hidden></div>
+    </div>
+    <div class="tbar" id="tbar"><i id="tfill"></i></div>
+    <div class="qcard" id="qcard"></div>
+  </section>
+
+  <section id="sRes" hidden>
+    <div class="res">
+      <div class="big emo" id="rBig"></div>
+      <h2 id="rTitle"></h2>
+      <div class="stars emo" id="rStars"></div>
+      <div id="rCard"></div>
+      <p id="rText"></p>
+      <div class="row"><button class="btn ghost" id="rRetry">↺ Đánh lại</button><button class="btn" id="rNext">Tiếp tục ➜</button></div>
+    </div>
+  </section>
+
+  <section id="sAlbum" hidden>
+    <div class="res">
+      <h2>🃏 Bộ sưu tập của <span id="aName"></span></h2>
+      <div class="album" id="album"></div>
+      <p id="aSum"></p>
+      <div class="row"><button class="btn alt" id="aBack">Về chọn quái</button><button class="btn ghost" id="aReset">Bạn khác chơi (xoá tiến độ)</button></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const KEY="mrlong-gs6-u5-monster-battle";
+const STAGES=[
+ {u:"Màn 1",t:"Natural wonders",e:"🏞️",q:[
+  {t:"pic",e:"🏞️",q:"Ban Gioc in Cao Bang is a famous ___ .",o:["waterfall","desert","island"],a:0},
+  {t:"pic",e:"🏜️",q:"The Sahara is a very hot ___ .",o:["desert","forest","bay"],a:0},
+  {t:"pic",e:"🏝️",q:"Con Dao is an ___ in the south of Viet Nam.",o:["island","cave","river"],a:0},
+  {t:"pic",e:"⛰️",q:"Fansipan is the highest ___ in Viet Nam.",o:["mountain","waterfall","beach"],a:0},
+  {t:"pic",e:"🌳",q:"Cuc Phuong is a big ___ with many trees and animals.",o:["forest","desert","island"],a:0},
+  {t:"gap",q:"Phong Nha is a famous ___ in Quang Binh.",o:["cave","desert","square"],a:0},
+  {t:"gap",q:"Ha Long ___ has thousands of islands.",o:["Bay","Desert","Mountain"],a:0},
+  {t:"listen",say:"waterfall",o:["waterfall","wonder","weather"],a:0},
+  {t:"spell",w:"island",e:"🏝️",vi:"hòn đảo"},
+  {t:"order",s:"Ha Long Bay is a natural wonder of Viet Nam."}
+ ]},
+ {u:"Màn 2",t:"Travel items",e:"🎒",q:[
+  {t:"pic",e:"🧭",q:"We're lost. Please give me the ___ .",o:["compass","plaster","backpack"],a:0},
+  {t:"pic",e:"🧴",q:"It's so sunny. I need to put on some ___ .",o:["suncream","plaster","water"],a:0},
+  {t:"pic",e:"🎒",q:"All my things are in my ___ .",o:["backpack","compass","sleeping bag"],a:0},
+  {t:"pic",e:"🩹",q:"My foot hurts. I need a ___ .",o:["plaster","compass","suncream"],a:0},
+  {t:"pic",e:"✂️",q:"I need a pair of ___ to cut the rope.",o:["scissors","plasters","compasses"],a:0},
+  {t:"gap",q:"We sleep in a ___ ___ when we go camping.",o:["sleeping bag","backpack","compass"],a:0},
+  {t:"listen",say:"suncream",o:["suncream","sun hat","sunglasses"],a:0},
+  {t:"spell",w:"compass",e:"🧭",vi:"la bàn"},
+  {t:"spell",w:"plaster",e:"🩹",vi:"băng dán y tế"},
+  {t:"order",s:"I need a compass and a backpack for the trip."}
+ ]},
+ {u:"Màn 3",t:"Landscape",e:"🗺️",q:[
+  {t:"gap",q:"Ha Long Bay is famous for its beautiful ___ .",o:["landscape","litter","plaster"],a:0},
+  {t:"gap",q:"A natural wonder is not ___ .",o:["man-made","amazing","beautiful"],a:0},
+  {t:"gap",q:"Please don't ___ at the beach. Put your rubbish in the bin.",o:["litter","explore","climb"],a:0},
+  {t:"gap",q:"Phong Nha Cave is ___! I love it.",o:["amazing","boring","man-made"],a:0},
+  {t:"gap",q:"The Hoang Lien Son mountain ___ has many high mountains.",o:["range","bay","island"],a:0},
+  {t:"gap",q:"We want to ___ the cave by boat.",o:["explore","litter","plaster"],a:0},
+  {t:"pic",e:"🪨",q:"There are many big ___ on the beach.",o:["rocks","rivers","deserts"],a:0},
+  {t:"listen",say:"landscape",o:["landscape","language","lantern"],a:0},
+  {t:"spell",w:"amazing",e:"🤩",vi:"tuyệt vời"},
+  {t:"order",s:"You mustn't litter at the beach."}
+ ]},
+ {u:"Màn 4",t:"Sounds /t/ – /d/",e:"🔊",q:[
+  {t:"snd",q:"Which word has the sound /t/?",o:["desert","wonder","holiday"],a:0},
+  {t:"snd",q:"Which word has the sound /d/?",o:["island","mountain","plaster"],a:0},
+  {t:"snd",q:"Which word ends with the sound /t/?",o:["meat","head","guide"],a:0},
+  {t:"snd",q:"Which word ends with the sound /d/?",o:["head","hat","boat"],a:0},
+  {t:"snd",q:"Which word has the sound /t/?",o:["waterfall","guide","wonder"],a:0},
+  {t:"listen",say:"desert",o:["desert","dessert","decide"],a:0},
+  {t:"listen",say:"guide",o:["guide","get","good"],a:0},
+  {t:"listen",say:"mountain",o:["mountain","mount","mountains"],a:0},
+  {t:"order",s:"I want to explore the island by boat."},
+  {t:"order",s:"The Sahara is a very hot desert."}
+ ]},
+ {u:"Màn 5",t:"Countable & uncountable",e:"🧮",q:[
+  {t:"gap",q:"How many candles ___ on the birthday cake?",o:["are there","is there","there are"],a:0},
+  {t:"gap",q:"There ___ much snow on the road.",o:["is","are","be"],a:0},
+  {t:"gap",q:"We need some ___ for the trip.",o:["water","waters","a water"],a:0},
+  {t:"gap",q:"How ___ luggage do you have?",o:["much","many","any"],a:0},
+  {t:"gap",q:"How ___ islands are there in Ha Long Bay?",o:["many","much","any"],a:0},
+  {t:"gap",q:"Which word is uncountable?",o:["rice","apple","island"],a:0},
+  {t:"gap",q:"Which word is countable?",o:["backpack","milk","information"],a:0},
+  {t:"gap",q:"There ___ two compasses in my bag.",o:["are","is","be"],a:0},
+  {t:"order",s:"There isn't much milk in the fridge."},
+  {t:"order",s:"How many candles are there on the cake?"}
+ ]},
+ {u:"Màn 6",t:"must / mustn't",e:"🚯",q:[
+  {t:"gap",q:"You ___ tell someone where you are going.",o:["must","mustn't","can't"],a:0},
+  {t:"gap",q:"You ___ forget to bring a compass.",o:["mustn't","must","can"],a:0},
+  {t:"pic",e:"🚯",q:"You ___ litter in the cave.",o:["mustn't","must","can"],a:0},
+  {t:"gap",q:"It's very cold at the top of Fansipan. You ___ take a warm coat.",o:["must","mustn't","don't"],a:0},
+  {t:"gap",q:"You ___ swim alone in the sea. It's dangerous.",o:["mustn't","must","should"],a:0},
+  {t:"gap",q:"You ___ wear a life jacket on the boat.",o:["must","mustn't","don't"],a:0},
+  {t:"pic",e:"🚭",q:"You ___ smoke in the forest.",o:["mustn't","must","can"],a:0},
+  {t:"listen",say:"You must take some water.",o:["You must take some water.","You mustn't take any water.","You must take a compass."],a:0},
+  {t:"order",s:"We must take a compass when we go camping."},
+  {t:"order",s:"You mustn't climb the rocks alone."}
+ ]},
+ {u:"Trùm cuối",t:"Ôn tập Unit 5",e:"👑",boss:true,q:[
+  {t:"pic",e:"🏞️",q:"Ban Gioc is a beautiful ___ .",o:["waterfall","desert","cave"],a:0},
+  {t:"gap",q:"How ___ water do we need?",o:["much","many","any"],a:0},
+  {t:"gap",q:"You ___ litter on the beach.",o:["mustn't","must","can"],a:0},
+  {t:"snd",q:"Which word has the sound /d/?",o:["island","desert","plaster"],a:0},
+  {t:"pic",e:"🧭",q:"Don't get lost! Take a ___ .",o:["compass","plaster","scissors"],a:0},
+  {t:"gap",q:"A natural wonder is not ___ .",o:["man-made","amazing","famous"],a:0},
+  {t:"listen",say:"Phong Nha Cave is amazing.",o:["Phong Nha Cave is amazing.","Phong Nha Cave is man-made.","Ha Long Bay is amazing."],a:0},
+  {t:"spell",w:"desert",e:"🏜️",vi:"sa mạc"},
+  {t:"order",s:"You must take a warm coat on Fansipan."},
+  {t:"order",s:"How many islands are there in Ha Long Bay?"}
+ ]}
+];
+
+const MON=[
+ {e:"🐊",n:"River Croc",hp:120},{e:"🦝",n:"Bag Raccoon",hp:120},{e:"🦅",n:"Sky Eagle",hp:120},
+ {e:"👻",n:"Echo Ghost",hp:120},{e:"🦀",n:"Count Crab",hp:120},{e:"🦍",n:"Rule Gorilla",hp:120},
+ {e:"🐉",n:"Rồng Hạ Long",hp:200,boss:true}
+];
+const HEROES=["🦸","🧙","🥷","🧚","🦹","🧜"];
+const TYPE={pic:"🖼️ Nhìn tranh và chọn",listen:"🔊 Nghe và chọn",read:"📖 Đọc và chọn",gap:"✏️ Chọn từ còn thiếu",spell:"🔤 Ghép chữ cái thành từ",order:"🧩 Xếp từ thành câu",snd:"🗣️ Chọn từ có âm đúng"};
+const DEF={name:"",hero:"🦸",stars:{},coins:0,elapsed:0};
+let S=load();
+function load(){let d=null;try{const r=localStorage.getItem(KEY);if(r)d=JSON.parse(r);}catch(e){}return Object.assign(JSON.parse(JSON.stringify(DEF)),d||{});}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=id=>document.getElementById(id);
+function show(id){["sStart","sSel","sBattle","sRes","sAlbum"].forEach(s=>$(s).hidden=(s!==id));$("bar").hidden=(id==="sStart");window.scrollTo(0,0);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function cards(){return Object.keys(S.stars).filter(k=>S.stars[k]>0).length;}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,3200);}
+function renderBar(){$("whoE").textContent=S.hero;$("whoN").textContent=S.name||"Anh hùng";$("cCards").textContent="🃏 "+cards()+" / 7";$("cCoins").textContent="🪙 "+S.coins;$("cTime").textContent="⏱ "+fmt(S.elapsed);}
+let warned=S.elapsed>=2700;
+setInterval(()=>{if(!$("bar").hidden&&!document.hidden){S.elapsed++;if(S.elapsed%5===0)save();$("cTime").textContent="⏱ "+fmt(S.elapsed);if(!warned&&S.elapsed>=2700){warned=true;toast("⏰ Em đã chơi 45 phút rồi! Đánh xong trận này rồi nghỉ ngơi nhé.");}}},1000);
+
+/* sound */
+let ac=null;
+function sfx(kind){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const now=ac.currentTime;
+  const seqs={hit:[[523,0,"square"],[784,.08,"square"]],crit:[[523,0,"square"],[784,.07,"square"],[1046,.14,"square"]],hurt:[[200,0,"sawtooth"],[150,.12,"sawtooth"]],win:[[523,0,"triangle"],[659,.12,"triangle"],[784,.24,"triangle"],[1046,.36,"triangle"]],lose:[[392,0,"triangle"],[330,.18,"triangle"],[262,.36,"triangle"]]};
+  (seqs[kind]||[]).forEach(([f,t,ty])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.07,now+t);g.gain.exponentialRampToValueAtTime(.0001,now+t+.2);o.connect(g);g.connect(ac.destination);o.start(now+t);o.stop(now+t+.22);});}catch(e){}}
+/* speech */
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));voice=vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/en-US/i.test(v.lang))||vs[0]||null;}catch(e){voice=null;}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
+function canSpeak(){return !!(window.speechSynthesis&&voice);}
+function speak(t){if(!canSpeak())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.8;speechSynthesis.speak(u);}catch(e){}}
+
+/* start */
+let heroPick=S.hero;
+function renderPick(){const p=$("pick");p.innerHTML="";HEROES.forEach(h=>{const b=document.createElement("button");b.className="emo";b.textContent=h;b.setAttribute("aria-pressed",h===heroPick?"true":"false");b.setAttribute("aria-label","Chọn nhân vật");b.addEventListener("click",()=>{heroPick=h;renderPick();});p.appendChild(b);});}
+$("nameIn").value=S.name||"";renderPick();
+$("startBtn").addEventListener("click",()=>{const n=$("nameIn").value.trim();if(!n){toast("Em nhập tên trước nhé!");$("nameIn").focus();return;}S.name=n;S.hero=heroPick;save();renderBar();renderSel();show("sSel");});
+$("nameIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("startBtn").click();});
+
+/* select */
+function unlocked(i){return i===0||S.stars[i-1]>0;}
+function renderSel(){const g=$("grid");g.innerHTML="";
+  MON.forEach((m,i)=>{const lock=!unlocked(i),win=S.stars[i]>0;const st=STAGES[i];
+    const c=document.createElement("button");c.className="mcard"+(lock?" lock":"")+(win?" win":"")+(m.boss?" boss":"");
+    c.innerHTML='<span class="m emo"></span><span class="nm"></span><span class="u"></span><span class="st emo"></span>';
+    c.querySelector(".m").textContent=m.e;c.querySelector(".nm").textContent=m.n;c.querySelector(".u").textContent=st.u+" · "+st.t+" · ❤️ "+m.hp;
+    c.querySelector(".st").textContent=win?"⭐".repeat(S.stars[i])+"☆".repeat(3-S.stars[i]):(lock?"🔒":"");
+    c.addEventListener("click",()=>{if(lock){toast("Hạ quái trước để mở quái này nhé!");return;}startBattle(i);});
+    g.appendChild(c);});
+  renderBar();}
+$("albumBtn").addEventListener("click",showAlbum);
+
+/* battle */
+let B=null,tick=null;
+function startBattle(i){
+  const m=MON[i];B={i:i,m:m,hp:m.hp,hearts:4,combo:0,qs:shuffle(STAGES[i].q),k:0,coins:0,wrong:0,busy:false};
+  $("heroFig").textContent=S.hero;$("heroLab").textContent=S.name;$("monFig").textContent=m.e;$("monLab").textContent=m.n;
+  drawHud();show("sBattle");nextQ();
+}
+function drawHud(){$("hearts").textContent="❤️".repeat(B.hearts)+"🖤".repeat(4-B.hearts);$("monHp").style.width=Math.max(0,B.hp/B.m.hp*100)+"%";
+  const c=$("combo");if(B.combo>=2){c.hidden=false;c.textContent="🔥 Combo x"+B.combo+(B.combo>=3?" · CHÍ MẠNG!":"");}else c.hidden=true;}
+function float(el,text,cls){const d=document.createElement("div");d.className="dmg "+(cls||"");d.textContent=text;el.appendChild(d);setTimeout(()=>d.remove(),900);}
+function anim(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
+function startTimer(sec){clearInterval(tick);const t0=Date.now();B.t0=t0;B.limit=sec;const f=$("tfill"),bar=$("tbar");
+  tick=setInterval(()=>{const left=sec-(Date.now()-t0)/1000;f.style.width=Math.max(0,left/sec*100)+"%";bar.classList.toggle("low",left<5);if(left<=0){clearInterval(tick);timeout();}},100);}
+function nextQ(){
+  if(B.k>=B.qs.length){B.qs=shuffle(STAGES[B.i].q);B.k=0;}
+  const q=B.qs[B.k++];B.cur=q;B.busy=false;renderQ(q);
+  startTimer(q.t==="spell"||q.t==="order"?40:20);
+}
+function renderQ(q){
+  const c=$("qcard");c.innerHTML="";let type=q.t;if(type==="listen"&&!canSpeak())type="read";
+  const tag=document.createElement("div");tag.className="qtype";tag.textContent=TYPE[type];c.appendChild(tag);
+  if(type==="pic"||type==="gap"||type==="snd"){
+    if(q.e){const p=document.createElement("div");p.className="qpic emo";p.textContent=q.e;c.appendChild(p);}
+    const t=document.createElement("div");t.className="qtext";t.textContent=q.q;c.appendChild(t);opts(c,q.o,q.a,q.o[q.a]);
+  }else if(type==="listen"||type==="read"){
+    if(type==="listen"){const b=document.createElement("button");b.className="speak emo";b.textContent="🔊";b.setAttribute("aria-label","Nghe lại");b.addEventListener("click",()=>speak(q.say));c.appendChild(b);setTimeout(()=>speak(q.say),200);}
+    else{const t=document.createElement("div");t.className="qtext";t.textContent="Choose: “"+q.say+"”";c.appendChild(t);}
+    opts(c,q.o,q.a,q.say);
+  }else if(type==="spell"){
+    const p=document.createElement("div");p.className="qpic emo";p.textContent=q.e;c.appendChild(p);
+    const v=document.createElement("div");v.className="qvi";v.textContent="Nghĩa: "+q.vi;c.appendChild(v);tiles(c,q.w.split(""),"",q.w);
+  }else{
+    const v=document.createElement("div");v.className="qvi";v.textContent="Bấm các từ theo đúng thứ tự";c.appendChild(v);tiles(c,q.s.split(" ")," ",q.s);
+  }
+}
+function opts(c,o,a,answer){const w=document.createElement("div");w.className="opts";
+  shuffle(o.map((_,i)=>i)).forEach(i=>{const b=document.createElement("button");b.className="opt";b.textContent=o[i];
+    b.addEventListener("click",()=>{if(B.busy)return;w.querySelectorAll(".opt").forEach(x=>x.disabled=true);const ok=i===a;b.classList.add(ok?"ok":"no");
+      if(!ok)w.querySelectorAll(".opt").forEach(x=>{if(x.textContent===o[a])x.classList.add("ok");});resolve(ok,answer);});
+    w.appendChild(b);});c.appendChild(w);}
+function tiles(c,parts,joiner,answer){
+  let mix=shuffle(parts.map((_,i)=>i));let g=0;while(parts.length>1&&mix.every((v,i)=>parts[v]===parts[i])&&g++<20)mix=shuffle(mix);
+  const built=[],Bd=document.createElement("div"),P=document.createElement("div"),ctrl=document.createElement("div");Bd.className="built";P.className="pool";ctrl.className="row";
+  const clr=document.createElement("button");clr.className="btn ghost";clr.style.color="#4A3690";clr.style.borderColor="#4A3690";clr.textContent="↺ Xếp lại";
+  const chk=document.createElement("button");chk.className="btn";chk.textContent="Tấn công ⚡";let locked=false;
+  function draw(){Bd.innerHTML="";P.innerHTML="";
+    built.forEach((ti,pos)=>{const t=document.createElement("button");t.className="tile in";t.textContent=parts[ti];t.addEventListener("click",()=>{if(locked)return;built.splice(pos,1);draw();});Bd.appendChild(t);});
+    mix.forEach(ti=>{const t=document.createElement("button");t.className="tile";t.textContent=parts[ti];if(built.includes(ti)||locked)t.disabled=true;else t.addEventListener("click",()=>{built.push(ti);draw();});P.appendChild(t);});}
+  clr.addEventListener("click",()=>{if(!locked){built.length=0;draw();}});
+  chk.addEventListener("click",()=>{if(locked||B.busy)return;if(built.length<parts.length){toast("Dùng hết các ô rồi bấm Tấn công nhé!");return;}
+    locked=true;const ok=built.map(i=>parts[i]).join(joiner)===answer;Bd.classList.add(ok?"ok":"no");draw();ctrl.hidden=true;resolve(ok,answer);});
+  ctrl.appendChild(clr);ctrl.appendChild(chk);c.appendChild(Bd);c.appendChild(P);c.appendChild(ctrl);draw();
+}
+function timeout(){if(!B||B.busy)return;const c=$("qcard");c.querySelectorAll("button").forEach(b=>b.disabled=true);
+  const q=B.cur;resolve(false,q.t==="spell"?q.w:q.t==="order"?q.s:(q.t==="listen"?q.say:q.o[q.a]),true);}
+function resolve(ok,answer,late){
+  if(B.busy)return;B.busy=true;clearInterval(tick);
+  const fast=(Date.now()-B.t0)/1000<=(B.limit===40?12:6);
+  const arena=$("arena"),hero=$("fHero"),mon=$("fMon");let msg;
+  if(ok){B.combo++;let dmg=8+(fast?2:0);const crit=B.combo>=3;if(crit)dmg=Math.round(dmg*1.5);B.hp-=dmg;B.coins+=dmg;
+    anim($("heroFig"),"lunge");setTimeout(()=>anim($("monFig"),"shake"),150);float(mon,(crit?"CHÍ MẠNG -":"-")+dmg,crit?"crit":"");sfx(crit?"crit":"hit");
+    msg="⚡ "+(crit?"Chí mạng! ":fast?"Nhanh quá! ":"Trúng rồi! ")+"-"+dmg+" máu quái";}
+  else{B.combo=0;B.hearts--;B.wrong++;anim($("heroFig"),"shake");float(hero,"-❤️","hurt");sfx("hurt");
+    msg=(late?"⏰ Hết giờ! ":"💥 Quái đánh trả! ")+"Đáp án: "+answer;}
+  drawHud();
+  const f=document.createElement("div");f.className="fb "+(ok?"ok":"no");const l=document.createElement("div");l.textContent=msg;
+  const n=document.createElement("button");n.className="btn alt";
+  const over=B.hp<=0||B.hearts<=0;n.textContent=over?"Xem kết quả ➜":"Tiếp ➜";
+  n.addEventListener("click",()=>{if(B.hp<=0)end(true);else if(B.hearts<=0)end(false);else nextQ();});
+  f.appendChild(l);f.appendChild(n);$("qcard").appendChild(f);n.focus();
+}
+function end(win){
+  const i=B.i,m=B.m;
+  if(win){const stars=B.wrong===0?3:B.wrong<=2?2:1;S.stars[i]=Math.max(S.stars[i]||0,stars);S.coins+=B.coins;save();sfx("win");
+    $("rBig").textContent="🏆";$("rTitle").textContent="Em đã hạ "+m.n+"!";$("rStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+    $("rCard").innerHTML='<div class="card"><span class="emo"></span><b></b><small></small></div>';
+    $("rCard").querySelector(".emo").textContent=m.e;$("rCard").querySelector("b").textContent=m.n;$("rCard").querySelector("small").textContent=STAGES[i].u+" · "+STAGES[i].t;
+    $("rText").textContent="Nhận thẻ quái vật và "+B.coins+" 🪙. "+(stars<3?"Đánh lại để lấy đủ 3 sao nhé!":"Hoàn hảo, không mất tim nào!");
+    $("rNext").textContent=m.boss?"🃏 Xem bộ sưu tập":"Chọn quái tiếp ➜";}
+  else{sfx("lose");$("rBig").textContent=m.e;$("rTitle").textContent=m.n+" mạnh quá!";$("rStars").textContent="";$("rCard").innerHTML="";
+    $("rText").textContent="Em hết tim rồi. Quái còn "+Math.max(0,B.hp)+" máu. Đọc kỹ đáp án đúng rồi đánh lại nhé!";$("rNext").textContent="Chọn quái ➜";}
+  renderBar();show("sRes");
+}
+$("rRetry").addEventListener("click",()=>startBattle(B.i));
+$("rNext").addEventListener("click",()=>{if(B.m.boss&&B.hp<=0)showAlbum();else{renderSel();show("sSel");}});
+
+/* album */
+function showAlbum(){$("aName").textContent=S.name;const a=$("album");a.innerHTML="";
+  MON.forEach((m,i)=>{const d=document.createElement("div");const got=S.stars[i]>0;d.className=got?"":"empty";
+    d.innerHTML='<span class="emo"></span><span class="n"></span><br><span class="s emo"></span>';d.querySelector(".emo").textContent=got?m.e:"❔";
+    d.querySelector(".n").textContent=got?m.n:STAGES[i].u;d.querySelector(".s").textContent=got?"⭐".repeat(S.stars[i]):"";a.appendChild(d);});
+  const tot=Object.values(S.stars).reduce((x,y)=>x+y,0);const dt=new Date();
+  $("aSum").textContent="Thẻ: "+cards()+"/7 · Sao: "+tot+"/21 · Xu: "+S.coins+" · Thời gian: "+fmt(S.elapsed)+" · Ngày "+dt.getDate()+"/"+(dt.getMonth()+1)+"/"+dt.getFullYear()+(cards()===7?" · 🎉 HOÀN THÀNH!":"");
+  renderBar();show("sAlbum");}
+$("aBack").addEventListener("click",()=>{renderSel();show("sSel");});
+let armed=false;
+$("aReset").addEventListener("click",function(){if(!armed){armed=true;this.textContent="Bấm lần nữa để xoá";return;}armed=false;this.textContent="Bạn khác chơi (xoá tiến độ)";S=JSON.parse(JSON.stringify(DEF));save();warned=false;heroPick=S.hero;$("nameIn").value="";renderPick();show("sStart");});
+
+if(S.name){renderSel();show("sSel");}else show("sStart");
+})();
+</script>
+
+
+</body>
+</html>
